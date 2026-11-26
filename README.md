@@ -1,0 +1,92 @@
+# Leteciel Desk
+
+A portable Windows app to control **LETECIEL** USB DACs: volume, balance, gain, digital filter, LED and presets.
+Free and open source (MIT), independent and unofficial.
+
+![Leteciel Desk](docs/screenshot.png)
+
+## Supported devices
+
+| Model | USB ID | Status |
+| :--- | :--- | :--- |
+| Magivant | `2FC6:F13B` | Tested on real hardware |
+| Magic Flute | `2FC6:F13A` | Same command set; not yet tested on a real unit |
+
+The model is recognised from the USB product name, with the product ID as a fallback.
+Other LETECIEL product IDs are ignored on purpose until their protocol is confirmed.
+
+## Features
+
+- **Volume** in 61 steps (mute to 0 dBFS), with ±0.5 dB fine adjustment and an estimated output voltage.
+- **Volume limit**: a software cap re-checked every second, so the DAC never stays above it.
+- **Gain** low (1 Vrms) / high (2 Vrms), **balance** in 0.5 dB steps, **LED** on / off / off and saved in the DAC.
+- **Digital filters** of the CS43198: Fast/Slow, Low latency/Phase-compensated, and NOS.
+- **Live status**: sample rate (PCM/DSD), firmware version, amplifier class.
+- **Presets**: save, apply (muted while switching, then read back to confirm), set one to apply at startup,
+  import and export as JSON. Files are compatible with
+  [Magivant-Dac-App](https://github.com/RapliVx/Magivant-Dac-App).
+- **Languages**: English, French, German, Italian, Portuguese (Brazil), Spanish, Simplified Chinese, Japanese.
+  Follows Windows by default; change it from the globe button in the title bar,
+  or start with `--lang=en|fr|de|it|pt|es|zh|ja`.
+- **Portable**: a single `.exe`, no installer, no admin rights.
+
+## Download and run
+
+1. Download `LetecielDesk.exe` from the [Releases](../../releases) page.
+2. Plug in the DAC and run the exe. Windows SmartScreen may warn because the exe is not code-signed:
+   choose *More info → Run anyway*, or build it yourself from source.
+
+Requirements: Windows 10 or 11, 64-bit. Tested with the official LETECIEL USB Audio driver installed.
+The app talks to the DAC through its standard HID interface and does not install or change any driver.
+
+## Privacy
+
+- No network access, no telemetry, no accounts, no update checks.
+- Settings and presets are stored only on your PC, in a `LetecielData` folder next to the exe
+  (or in `%LOCALAPPDATA%\LetecielDesk` if that folder is not writable). Delete it to reset the app.
+- The app only reads and writes the DAC's vendor HID interface; it does not touch audio streams.
+
+## Safety
+
+- Start with a low volume, especially with **high gain** and sensitive IEMs. Use the volume limit.
+- *LED off – saved to the DAC* writes to the DAC's internal memory.
+- Commands found in the official app but hidden from its interface are deliberately not exposed.
+- Use at your own risk: see the warranty disclaimer in the [license](LICENSE).
+
+## Build from source
+
+Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download) on Windows.
+
+```bash
+git clone <this repository>
+cd <repository folder>
+dotnet publish LetecielDesk -c Release -o dist
+```
+
+The result is a self-contained single file, `dist/LetecielDesk.exe`.
+
+Translations live in `LetecielDesk/L.cs`: each text lists all eight languages side by side.
+Only Italian and English have been reviewed by a native speaker so far; corrections to the others are welcome.
+
+## How it works
+
+The DAC (Comtrue CT7601 + Cirrus Logic CS43198) exposes a HID interface next to the audio one.
+Commands are 7-byte reports `C1 A7 cmd v1 v2 v3 checksum`; replies are read back as `A1 A7 cmd d0 d1 d2 d3`.
+Main reads: `A0` firmware, `A1` sample rate, `A2` volume and balance, `A3` filter/gain/LED, `A4` amplifier class.
+See `LetecielDesk/Dac/DacProtocol.cs` and `HidDacTransport.cs`.
+
+## Credits
+
+- [Magivant-Dac-App](https://github.com/RapliVx/Magivant-Dac-App) by **RapliVx** was the starting point:
+  it documented the DAC commands and the preset format. Leteciel Desk is a separate implementation
+  written from scratch in C#/WPF; the protocol was also verified against the official LETECIEL app and driver.
+- Design inspired by the official [LETECIEL website](https://www.leteciel.com/en/); the device artwork,
+  logo and icon belong to LETECIEL (see [NOTICE.md](NOTICE.md)).
+- Designed and written with [Claude Code](https://claude.com/claude-code) (Anthropic's Claude Opus 5.5),
+  directed and tested on real hardware by **Max028**.
+
+## License
+
+Source code: [MIT](LICENSE), © 2026 Max028 and contributors. Artwork in `LetecielDesk/Assets` is excluded, see [NOTICE.md](NOTICE.md).
+
+Not affiliated with or endorsed by LETECIEL. All trademarks belong to their respective owners.
