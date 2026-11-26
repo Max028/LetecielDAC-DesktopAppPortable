@@ -1,0 +1,28 @@
+{
+    "version": "1.1.0",
+    "description": "Unofficial control app for LETECIEL USB DACs (Magivant, Magic Flute)",
+    "homepage": "https://github.com/Max028/LetecielDAC-DesktopAppPortable",
+    "license": "MIT",
+    "notes": "Settings and presets are kept across updates.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Max028/LetecielDAC-DesktopAppPortable/releases/download/v1.1.0/LetecielDesk.exe",
+            "hash": "88eb75a9cc987899ed8582c4619c569988e0f6376df10516a618a6743afcd0d7"
+        }
+    },
+    "shortcuts": [
+        [
+            "LetecielDesk.exe",
+            "Leteciel Desk"
+        ]
+    ],
+    "persist": "LetecielData",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Max028/LetecielDAC-DesktopAppPortable/releases/download/v$version/LetecielDesk.exe"
+            }
+        }
+    }
+}

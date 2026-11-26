@@ -40,6 +40,18 @@ Other LETECIEL product IDs are ignored on purpose until their protocol is confir
 2. Plug in the DAC and run the exe. Windows SmartScreen may warn because the exe is not code-signed:
    choose *More info → Run anyway*, or build it yourself from source.
 
+### With Scoop
+
+This repository is also a [Scoop](https://scoop.sh) bucket:
+
+```powershell
+scoop bucket add leteciel https://github.com/Max028/LetecielDAC-DesktopAppPortable
+scoop install leteciel-desk
+```
+
+It adds a *Leteciel Desk* Start menu shortcut, `scoop update leteciel-desk` gets new releases,
+and settings and presets are kept across updates.
+
 Requirements: Windows 10 or 11, 64-bit. Tested with the official LETECIEL USB Audio driver installed.
 The app talks to the DAC through its standard HID interface and does not install or change any driver.
 
