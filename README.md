@@ -65,6 +65,11 @@ dotnet publish LetecielDesk -c Release -o dist
 
 The result is a self-contained single file, `dist/LetecielDesk.exe`.
 
+Release builds are made by [GitHub Actions](.github/workflows/build.yml), not on a personal PC:
+pushing a tag such as `v1.2.0` builds the exe from that tag's source, sets its version from the tag
+and publishes a Release with the exe and its SHA-256. Tags with a suffix (`v1.3.0-beta.1`) become pre-releases.
+Every push to `main` is also built, and the exe is kept as a downloadable artifact of the run.
+
 Translations live in `LetecielDesk/L.cs`: each text lists all eight languages side by side.
 Only Italian and English have been reviewed by a native speaker so far; corrections to the others are welcome.
 
