@@ -1,0 +1,56 @@
+name: Magic Flute test report
+description: You own a Magic Flute? Tell us what works. Every report helps, even a short one.
+title: "Magic Flute test: "
+labels: [help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The Magic Flute uses the same commands as the Magivant, but nobody has tested Leteciel Desk on a real one yet.
+        **Start with a low volume and IEMs out of your ears** while you try the controls.
+        Tick what you checked; leave the rest empty.
+  - type: input
+    id: version
+    attributes:
+      label: Leteciel Desk version
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: DAC firmware shown in the app
+      placeholder: "3.0.0"
+  - type: checkboxes
+    id: detection
+    attributes:
+      label: Detection
+      options:
+        - label: The app shows "MAGIC FLUTE" with its artwork
+        - label: Status says Connected
+        - label: Sample rate (SIGNAL) changes when playing 44.1 / 96 kHz or DSD
+        - label: Amplifier shows a class (for example Class AB)
+  - type: checkboxes
+    id: controls
+    attributes:
+      label: Controls (the DAC really changes)
+      options:
+        - label: Volume slider and ±0.5 dB buttons
+        - label: Gain low / high
+        - label: Balance
+        - label: LED on / off / off and saved
+        - label: Digital filters
+        - label: Applying a preset
+        - label: Volume limit pulls the volume back down
+  - type: checkboxes
+    id: outputs
+    attributes:
+      label: Outputs tried
+      options:
+        - label: 3.5 mm single-ended
+        - label: 4.4 mm balanced
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything wrong or surprising?
+      description: Controls that do nothing, wrong values, errors (copy the red banner text), screenshots.

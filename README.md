@@ -79,6 +79,15 @@ Every push to `main` is also built, and the exe is kept as a downloadable artifa
 Translations live in `LetecielDesk/L.cs`: each text lists all eight languages side by side.
 Only Italian and English have been reviewed by a native speaker so far; corrections to the others are welcome.
 
+## Contributing
+
+Help is welcome, especially in two areas. Each has its own form under [New issue](../../issues/new/choose):
+
+- **Magic Flute owners**: nobody has tested the app on a real Magic Flute yet. A short *Magic Flute test report* helps a lot.
+- **Native speakers**: only Italian and English have been reviewed. Use *Translation fix*, or open a pull request on `LetecielDesk/L.cs`.
+
+For anything else, open a *Bug report* or a pull request.
+
 ## How it works
 
 The DAC (Comtrue CT7601 + Cirrus Logic CS43198) exposes a HID interface next to the audio one.
