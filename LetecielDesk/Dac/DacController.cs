@@ -180,10 +180,10 @@ public sealed class DacController : IDisposable
         ClearStaleActivePreset();
     });
 
-    /// <summary>+1 = 0.5 dB louder, -1 = 0.5 dB quieter.</summary>
-    public void NudgeVolume(int direction) => RunOnDevice(() =>
+    /// <summary>Changes the volume by half-decibel steps: +1 = 0.5 dB louder, -2 = 1 dB quieter.</summary>
+    public void NudgeVolume(int halfDbSteps) => RunOnDevice(() =>
     {
-        int raw = DacVolume.Limit(State.RawVolume - Math.Clamp(direction, -1, 1), State.MaxVolumeIndex);
+        int raw = DacVolume.Limit(State.RawVolume - Math.Clamp(halfDbSteps, -20, 20), State.MaxVolumeIndex);
         Send(DacProtocol.CmdVolume, (byte)raw);
         SyncVolume();
         ClearStaleActivePreset();
@@ -231,16 +231,23 @@ public sealed class DacController : IDisposable
         Update(s => s with { StartupPreset = name });
     }
 
+    public bool CloseToTray => _settings.CloseToTray;
+    public bool VolumeHotkeys => _settings.VolumeHotkeys;
+
+    /// <summary>Changes app-level settings and saves them. Returns false if they could not be saved.</summary>
+    public bool ChangeSettings(Action<AppSettings> change)
+    {
+        change(_settings);
+        try { _settings.Save(); return true; }
+        catch (Exception e) { ShowError(L.F(L.ErrSaveSettings, e.Message)); return false; }
+    }
+
     /// <summary>The UI language chosen in the app ("" = system).</summary>
     public string Language => _settings.Language;
 
     /// <summary>Stores the UI language ("" = system). Returns false if the setting could not be saved.</summary>
-    public bool SetLanguage(string code)
-    {
-        _settings.Language = AppSettings.Languages.Contains(code) ? code : "";
-        try { _settings.Save(); return true; }
-        catch (Exception e) { ShowError(L.F(L.ErrSaveSettings, e.Message)); return false; }
-    }
+    public bool SetLanguage(string code) =>
+        ChangeSettings(s => s.Language = AppSettings.Languages.Contains(code) ? code : "");
 
     public void ApplyPreset(DacPreset preset) => RunOnDevice(() => ApplyPresetLocked(preset));
 
@@ -291,6 +298,8 @@ public sealed class DacController : IDisposable
     public void ExportPreset(string path, DacPreset preset) => RunPresetOperation(() => PresetStore.Export(path, preset));
 
     public void ClearError() => Update(s => s with { Error = null });
+
+    public void ReportError(string message) => ShowError(message);
 
     // ---- helpers ---------------------------------------------------------------------------------
 

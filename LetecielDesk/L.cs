@@ -55,6 +55,33 @@ public static class L
         "Lingua di sistema", "System language", "跟随系统", "システムの言語",
         "Langue du système", "Systemsprache", "Idioma del sistema", "Idioma do sistema");
 
+    // ---- settings menu and notification area ------------------------------------------------------
+    public static readonly string SettingsTitle = T(
+        "Impostazioni", "Settings", "设置", "設定",
+        "Paramètres", "Einstellungen", "Ajustes", "Configurações");
+    public static readonly string CloseToTray = T(
+        "Alla chiusura resta nell'area di notifica", "Keep running in the tray when closed", "关闭后保留在系统托盘", "閉じてもタスクトレイに常駐",
+        "Rester dans la zone de notification à la fermeture", "Beim Schließen im Infobereich weiterlaufen",
+        "Seguir en la bandeja al cerrar", "Continuar na bandeja ao fechar");
+    public static readonly string StartWithWindows = T(
+        "Avvia con Windows", "Start with Windows", "开机时启动", "Windows の起動時に開始",
+        "Lancer au démarrage de Windows", "Mit Windows starten", "Iniciar con Windows", "Iniciar com o Windows");
+    public static readonly string VolumeHotkeys = T(
+        "Tasti rapidi volume (Ctrl+Alt+↑/↓)", "Volume hotkeys (Ctrl+Alt+↑/↓)", "音量快捷键（Ctrl+Alt+↑/↓）", "音量ホットキー（Ctrl+Alt+↑/↓）",
+        "Raccourcis de volume (Ctrl+Alt+↑/↓)", "Lautstärke-Tastenkürzel (Strg+Alt+↑/↓)",
+        "Atajos de volumen (Ctrl+Alt+↑/↓)", "Atalhos de volume (Ctrl+Alt+↑/↓)");
+    public static readonly string ErrHotkeysTaken = T(
+        "Ctrl+Alt+↑/↓ sono già usati da un'altra app.", "Ctrl+Alt+Up/Down are already used by another app.",
+        "Ctrl+Alt+↑/↓ 已被其他应用占用。", "Ctrl+Alt+↑/↓ は他のアプリで使用中です。",
+        "Ctrl+Alt+↑/↓ sont déjà utilisés par une autre app.", "Strg+Alt+↑/↓ werden bereits von einer anderen App verwendet.",
+        "Ctrl+Alt+↑/↓ ya los usa otra app.", "Ctrl+Alt+↑/↓ já estão em uso por outro app.");
+    public static readonly string TrayOpen = T(
+        "Apri Leteciel Desk", "Open Leteciel Desk", "打开 Leteciel Desk", "Leteciel Desk を開く",
+        "Ouvrir Leteciel Desk", "Leteciel Desk öffnen", "Abrir Leteciel Desk", "Abrir o Leteciel Desk");
+    public static readonly string TrayExit = T(
+        "Esci", "Exit", "退出", "終了",
+        "Quitter", "Beenden", "Salir", "Sair");
+
     // ---- device card -----------------------------------------------------------------------------
     public static readonly string WaitingForDac = T(
         "In attesa di un DAC", "Waiting for a DAC", "等待 DAC 连接", "DAC を待機中",

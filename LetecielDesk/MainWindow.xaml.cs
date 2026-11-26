@@ -8,6 +8,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LetecielDesk.Dac;
+using LetecielDesk.Shell;
 using Microsoft.Win32;
 
 namespace LetecielDesk;
@@ -36,8 +37,10 @@ public partial class MainWindow : Window
 
     readonly DacController _dac = new();
     readonly SliderCommit _volume, _balance, _limit;
-    bool _updating, _renderQueued;
+    bool _updating, _renderQueued, _deviceStarted, _exiting;
     object? _presetKey;
+    TrayIcon? _tray;
+    VolumeHotkeys? _hotkeys;
 
     public MainWindow()
     {
@@ -59,12 +62,37 @@ public partial class MainWindow : Window
         LimitSlider.ValueChanged += (_, _) => LimitText.Text = LimitLabel((int)LimitSlider.Value);
 
         _dac.Changed += QueueRender;
-        SourceInitialized += (_, _) => UseDarkTitleBar();
+        SourceInitialized += (_, _) => { UseDarkTitleBar(); SetUpShell(); };
         StateChanged += (_, _) => UpdateChromeState();
         Activated += (_, _) => TitleContent.Opacity = 1;
         Deactivated += (_, _) => TitleContent.Opacity = 0.5;
-        Loaded += (_, _) => { Render(); Reveal(); StartAmbientMotion(); _dac.Start(); };
-        Closed += (_, _) => _dac.Dispose();
+        Loaded += (_, _) => { Render(); Reveal(); StartAmbientMotion(); StartDevice(); };
+        Closing += (_, e) =>
+        {
+            if (_exiting || !_dac.CloseToTray) return;
+            e.Cancel = true;
+            Hide();
+        };
+        Closed += (_, _) =>
+        {
+            _hotkeys?.Dispose();
+            _tray?.Dispose();
+            _dac.Dispose();
+        };
+    }
+
+    /// <summary>Runs with only the notification-area icon until the user opens the window.</summary>
+    public void StartInTray()
+    {
+        new WindowInteropHelper(this).EnsureHandle(); // raises SourceInitialized: icon and hotkeys
+        StartDevice();
+    }
+
+    void StartDevice()
+    {
+        if (_deviceStarted) return;
+        _deviceStarted = true;
+        _dac.Start();
     }
 
     void QueueRender()
@@ -112,8 +140,16 @@ public partial class MainWindow : Window
             ErrorText.Text = s.Error ?? "";
 
             RenderPresets(s);
+            if (_tray != null) _tray.Tooltip = TrayTooltip(s);
         }
         finally { _updating = false; }
+    }
+
+    static string TrayTooltip(DacState s)
+    {
+        if (!s.HasDeviceState) return "Leteciel Desk\n" + (s.Status.Length > 0 ? s.Status : L.ConnectDac);
+        var db = Cs43198.FormatDb(s.RawVolume);
+        return $"Leteciel Desk\n{s.DeviceName} · {(s.RawVolume == 0xFF ? db : db + " dB")}";
     }
 
     void RenderPresets(DacState s)
@@ -316,6 +352,97 @@ public partial class MainWindow : Window
         DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
     }
 
+    // ---- notification area, hotkeys, settings menu ------------------------------------------------
+
+    void SetUpShell()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        _tray = new TrayIcon(hwnd, "Leteciel Desk");
+        _tray.Activated += ShowFromTray;
+        _tray.MenuRequested += ShowTrayMenu;
+        if (_dac.VolumeHotkeys) _hotkeys = VolumeHotkeys.TryRegister(hwnd, OnHotkey);
+        WindowsStartup.RefreshPath();
+    }
+
+    void OnHotkey(int direction) => _dac.NudgeVolume(direction * 2); // 1 dB per press
+
+    void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
+        Activate();
+    }
+
+    void ExitApp()
+    {
+        _exiting = true;
+        Close();
+    }
+
+    void ShowTrayMenu()
+    {
+        var s = _dac.State;
+        var menu = new ContextMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        menu.Items.Add(MenuEntry(L.TrayOpen, false, ShowFromTray));
+        if (_dac.Presets.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+            foreach (var preset in _dac.Presets)
+            {
+                // TextBlock header: a plain string would turn "_" in preset names into an access key.
+                var item = MenuEntry(new TextBlock { Text = preset.Name }, preset.Name == s.ActivePreset, () => _dac.ApplyPreset(preset));
+                item.IsEnabled = s.HasDeviceState;
+                menu.Items.Add(item);
+            }
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MenuEntry(L.TrayExit, false, ExitApp));
+        // The menu only closes on an outside click when this app owns the foreground.
+        SetForegroundWindow(new WindowInteropHelper(this).Handle);
+        menu.IsOpen = true;
+    }
+
+    void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = SettingsButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        menu.Items.Add(MenuEntry(L.CloseToTray, _dac.CloseToTray,
+            () => _dac.ChangeSettings(s => s.CloseToTray = !s.CloseToTray)));
+        menu.Items.Add(MenuEntry(L.StartWithWindows, WindowsStartup.IsEnabled, ToggleStartup));
+        menu.Items.Add(MenuEntry(L.VolumeHotkeys, _hotkeys != null, ToggleHotkeys));
+        menu.IsOpen = true;
+    }
+
+    void ToggleStartup()
+    {
+        try { WindowsStartup.SetEnabled(!WindowsStartup.IsEnabled); }
+        catch (Exception e) { _dac.ReportError(L.F(L.ErrSaveSettings, e.Message)); }
+    }
+
+    void ToggleHotkeys()
+    {
+        if (_hotkeys != null)
+        {
+            _hotkeys.Dispose();
+            _hotkeys = null;
+        }
+        else
+        {
+            _hotkeys = VolumeHotkeys.TryRegister(new WindowInteropHelper(this).Handle, OnHotkey);
+            if (_hotkeys == null) { _dac.ReportError(L.ErrHotkeysTaken); return; }
+        }
+        _dac.ChangeSettings(s => s.VolumeHotkeys = _hotkeys != null);
+    }
+
+    static MenuItem MenuEntry(object header, bool isChecked, Action onClick)
+    {
+        var item = new MenuItem { Header = header, IsChecked = isChecked };
+        item.Click += (_, _) => onClick();
+        return item;
+    }
+
+    [DllImport("user32.dll")]
+    static extern bool SetForegroundWindow(IntPtr hwnd);
+
     void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
     void Close_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
 
@@ -327,12 +454,7 @@ public partial class MainWindow : Window
     void Language_Click(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu { PlacementTarget = LangButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        void Add(string code, object header)
-        {
-            var item = new MenuItem { Header = header, IsChecked = _dac.Language == code };
-            item.Click += (_, _) => ChangeLanguage(code);
-            menu.Items.Add(item);
-        }
+        void Add(string code, object header) => menu.Items.Add(MenuEntry(header, _dac.Language == code, () => ChangeLanguage(code)));
         Add("", L.SystemLanguage);
         menu.Items.Add(new Separator());
         foreach (var (code, name) in LanguageNames)

@@ -20,6 +20,11 @@
     <!-- ============ Integrated title bar ============ -->
     <DockPanel x:Name="TitleBar" Height="40" VerticalAlignment="Top">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="SettingsButton" Style="{StaticResource LangBtn}" Click="Settings_Click"
+                    ToolTip="{x:Static local:L.SettingsTitle}" AutomationProperties.Name="{x:Static local:L.SettingsTitle}">
+                <TextBlock Text="&#xE713;" Margin="14,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"
+                           VerticalAlignment="Center"/>
+            </Button>
             <Button x:Name="LangButton" Style="{StaticResource LangBtn}" Click="Language_Click" Margin="0,0,6,0"
                     ToolTip="{x:Static local:L.LanguageTitle}" AutomationProperties.Name="{x:Static local:L.LanguageTitle}">
                 <StackPanel Orientation="Horizontal" Margin="12,0">

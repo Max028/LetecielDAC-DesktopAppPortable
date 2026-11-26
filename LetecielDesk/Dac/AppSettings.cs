@@ -11,6 +11,11 @@ public sealed class AppSettings
     /// <summary>UI language code (one of Languages); empty follows the Windows display language.</summary>
     public string Language { get; set; } = "";
 
+    /// <summary>Closing the window keeps the app running in the notification area.</summary>
+    public bool CloseToTray { get; set; }
+    /// <summary>System-wide Ctrl+Alt+Up/Down change the DAC volume.</summary>
+    public bool VolumeHotkeys { get; set; }
+
     /// <summary>Order matches the arguments of L.T.</summary>
     public static readonly string[] Languages = { "it", "en", "zh", "ja", "fr", "de", "es", "pt" };
 

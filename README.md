@@ -25,6 +25,10 @@ Other LETECIEL product IDs are ignored on purpose until their protocol is confir
 - **Presets**: save, apply (muted while switching, then read back to confirm), set one to apply at startup,
   import and export as JSON. Files are compatible with
   [Magivant-Dac-App](https://github.com/RapliVx/Magivant-Dac-App).
+- **Notification area**: the icon shows the current volume, opens the window and applies presets from its menu.
+  From the ⚙ settings menu you can keep the app running there when the window is closed, start it with Windows
+  (it starts in the notification area) and turn on **Ctrl+Alt+↑/↓** to change the DAC volume by 1 dB from any app.
+  All three are off by default.
 - **Languages**: English, French, German, Italian, Portuguese (Brazil), Spanish, Simplified Chinese, Japanese.
   Follows Windows by default; change it from the globe button in the title bar,
   or start with `--lang=en|fr|de|it|pt|es|zh|ja`.
@@ -42,6 +46,8 @@ The app talks to the DAC through its standard HID interface and does not install
 ## Privacy
 
 - No network access, no telemetry, no accounts, no update checks.
+- *Start with Windows* adds a single per-user entry under
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; turning the option off removes it.
 - Settings and presets are stored only on your PC, in a `LetecielData` folder next to the exe
   (or in `%LOCALAPPDATA%\LetecielDesk` if that folder is not writable). Delete it to reset the app.
 - The app only reads and writes the DAC's vendor HID interface; it does not touch audio streams.
