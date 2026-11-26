@@ -58,8 +58,8 @@ The app talks to the DAC through its standard HID interface and does not install
 Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download) on Windows.
 
 ```bash
-git clone <this repository>
-cd <repository folder>
+git clone https://github.com/Max028/Leteciel-DAC-Desktop-App-Portable-.git leteciel-desk
+cd leteciel-desk
 dotnet publish LetecielDesk -c Release -o dist
 ```
 
