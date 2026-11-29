@@ -107,6 +107,15 @@ Commands are 7-byte reports `C1 A7 cmd v1 v2 v3 checksum`; replies are read back
 Main reads: `A0` firmware, `A1` sample rate, `A2` volume and balance, `A3` filter/gain/LED, `A4` amplifier class.
 See `LetecielDesk/Dac/DacProtocol.cs` and `HidDacTransport.cs`.
 
+## Other apps in the series
+
+Portable, unofficial Windows apps for other USB DACs, built on the same structure:
+
+- [Tanchjim Desk](https://github.com/Max028/TanchjimDAC-DesktopAppPortable): TANCHJIM LUNA AT, LUNA and SPACE
+  (volume, gain, filters, DAC mode, DRE, balance).
+- [Hakugei Desk](https://github.com/Max028/HakugeiDAC-DesktopAppPortable): HAKUGEI ALC5686 ANC-DAC adapter
+  (5-band parametric EQ stored in the DAC).
+
 ## Credits
 
 - [Magivant-Dac-App](https://github.com/RapliVx/Magivant-Dac-App) by **RapliVx** was the starting point:
