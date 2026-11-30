@@ -19,7 +19,7 @@ Other LETECIEL product IDs are ignored on purpose until their protocol is confir
 
 - **Volume** in 61 steps (mute to 0 dBFS), with ±0.5 dB fine adjustment and an estimated output voltage.
 - **Volume limit**: a software cap re-checked every second, so the DAC never stays above it.
-- **Gain** low (1 Vrms) / high (2 Vrms), **balance** in 0.5 dB steps, **LED** on / off / off and saved in the DAC.
+- **Gain** low (1 Vrms) / high (2 Vrms), **balance** in 0.5 dB steps, **LED** on, off, or off and saved in the DAC.
 - **Digital filters** of the CS43198: Fast/Slow, Low latency/Phase-compensated, and NOS.
 - **Live status**: sample rate (PCM/DSD), firmware version, amplifier class.
 - **Presets**: save, apply (muted while switching, then read back to confirm), set one to apply at startup,
@@ -40,6 +40,9 @@ Other LETECIEL product IDs are ignored on purpose until their protocol is confir
 2. Plug in the DAC and run the exe. Windows SmartScreen may warn because the exe is not code-signed:
    choose *More info → Run anyway*, or build it yourself from source.
 
+Requirements: Windows 10 or 11, 64-bit. Tested with the official LETECIEL USB Audio driver installed.
+The app talks to the DAC through its standard HID interface and does not install or change any driver.
+
 ### With Scoop
 
 This repository is also a [Scoop](https://scoop.sh) bucket:
@@ -51,9 +54,6 @@ scoop install leteciel-desk
 
 It adds a *Leteciel Desk* Start menu shortcut, `scoop update leteciel-desk` gets new releases,
 and settings and presets are kept across updates.
-
-Requirements: Windows 10 or 11, 64-bit. Tested with the official LETECIEL USB Audio driver installed.
-The app talks to the DAC through its standard HID interface and does not install or change any driver.
 
 ## Privacy
 
@@ -103,7 +103,7 @@ cd leteciel-desk
 claude
 ```
 
-Then ask in plain words, for example *"build the app and run it"* or *"explain how the EQ is written to the DAC"*.
+Then ask in plain words, for example *"build the app and run it"* or *"explain how a preset is applied to the DAC"*.
 In the browser you can also fork the repo and open your fork at [claude.ai/code](https://claude.ai/code):
 reading and editing work there, but building and running a WPF app needs Windows, so test your changes locally.
 
